@@ -1,0 +1,14 @@
+/* Estilos */
+
+body {
+      font-family: Arial;
+      padding: 20px;
+    }
+    .producto {
+      margin-bottom: 10px;
+    }
+    #carrito {
+      margin-top: 20px;
+      border-top: 1px solid #ccc;
+      padding-top: 10px;
+    }

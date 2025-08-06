@@ -3,49 +3,65 @@
 // Variables y constantes
 const productos = ["Camiseta", "Pantalón", "Zapatillas"];
 const precios = [5000, 9000, 15000];
-let carrito = [];
-let total = 0;
 
-// Función para mostrar productos
+let carrito = JSON.parse(localStorage.getItem("carrito")) || [];
+let total = parseInt(localStorage.getItem("total")) || 0;
+
+const contenedorProductos = document.getElementById("productos");
+const listaCarrito = document.getElementById("lista-carrito");
+const totalElemento = document.getElementById("total");
+const finalizarBtn = document.getElementById("finalizar");
+
+// Mostrar productos en el DOM
 function mostrarProductos() {
-  console.log("Productos disponibles:");
-  for (let i = 0; i < productos.length; i++) {
-    console.log(`${i + 1}: ${productos[i]} - $${precios[i]}`);
-  }
+  productos.forEach((producto, index) => {
+    const div = document.createElement("div");
+    div.className = "producto";
+    div.innerHTML = `
+      <strong>${producto}</strong> - $${precios[index]}
+      <button onclick="agregarAlCarrito(${index})">Agregar</button>
+    `;
+    contenedorProductos.appendChild(div);
+  });
 }
 
-// Función para agregar producto al carrito
-function agregarAlCarrito() {
-  let seguirComprando = true;
-
-  while (seguirComprando) {
-    mostrarProductos();
-    let opcion = parseInt(prompt("Elige un producto (1-3):"));
-    
-    if (opcion >= 1 && opcion <= productos.length) {
-      carrito.push(productos[opcion - 1]);
-      total += precios[opcion - 1];
-      alert(`${productos[opcion - 1]} agregado al carrito`);
-    } else {
-      alert("Opción inválida");
-    }
-
-    seguirComprando = confirm("¿Querés agregar otro producto?");
-  }
+// Agregar producto al carrito
+function agregarAlCarrito(indice) {
+  carrito.push(productos[indice]);
+  total += precios[indice];
+  actualizarCarrito();
 }
 
-// Función final
-function finalizarCompra() {
+// Actualizar el DOM y localStorage
+function actualizarCarrito() {
+  listaCarrito.innerHTML = "";
+  carrito.forEach((item) => {
+    const li = document.createElement("li");
+    li.textContent = item;
+    listaCarrito.appendChild(li);
+  });
+
+  totalElemento.textContent = `Total: $${total}`;
+  localStorage.setItem("carrito", JSON.stringify(carrito));
+  localStorage.setItem("total", total);
+}
+
+// Finalizar compra
+finalizarBtn.addEventListener("click", () => {
   if (carrito.length === 0) {
-    alert("No compraste nada 😢");
+    alert("No hay productos en el carrito");
   } else {
     alert(`Gracias por tu compra! Total: $${total}\nProductos: ${carrito.join(", ")}`);
-    console.log("Compra finalizada:", carrito, "Total: $" + total);
+    carrito = [];
+    total = 0;
+    localStorage.clear();
+    actualizarCarrito();
   }
-}
+});
 
-// Flujo principal
-agregarAlCarrito();
-finalizarCompra();
+// Inicializar
+mostrarProductos();
+actualizarCarrito();
+
 
 //Aguante JaviScript
